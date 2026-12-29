@@ -956,11 +956,12 @@ wheels = [
 
 [[package]]
 name = "ivy-lsp"
-version = "0.12.0"
+version = "0.13.0"
 source = { editable = "../ivy-lsp" }
 dependencies = [
     { name = "lsprotocol" },
     { name = "panther-ms-ivy" },
+    { name = "psutil" },
     { name = "pygls" },
     { name = "pyyaml" },
     { name = "z3-solver" },
@@ -972,26 +973,49 @@ requires-dist = [
     { name = "bandit", extras = ["toml"], marker = "extra == 'dev'" },
     { name = "black", marker = "extra == 'dev'" },
     { name = "docker", marker = "extra == 'mcp'", specifier = ">=7.0" },
-    { name = "exceptiongroup", marker = "python_full_version < '3.11'", specifier = ">=1.0.0" },
     { name = "flake8", marker = "extra == 'dev'" },
+    { name = "httpx", marker = "extra == 'mcp'", specifier = ">=0.27.1" },
     { name = "isort", marker = "extra == 'dev'" },
     { name = "lsprotocol" },
-    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.26.0" },
+    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.26.0,<2" },
+    { name = "memray", marker = "extra == 'profile'", specifier = "==1.20.0" },
     { name = "mypy", marker = "extra == 'dev'" },
     { name = "panther-ms-ivy" },
     { name = "pre-commit", marker = "extra == 'dev'" },
+    { name = "psutil", specifier = ">=5.9.0,<8" },
     { name = "pygls", specifier = ">=2.0" },
     { name = "pyright", marker = "extra == 'dev'" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "pytest-asyncio", marker = "extra == 'dev'" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
+    { name = "pytest-timeout", marker = "extra == 'dev'" },
+    { name = "pytest-xdist", marker = "extra == 'dev'" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "pyyaml", marker = "extra == 'mcp'", specifier = ">=6.0" },
     { name = "ruff", marker = "extra == 'dev'" },
     { name = "uvicorn", marker = "extra == 'mcp'", specifier = ">=0.30" },
-    { name = "z3-solver" },
+    { name = "vulture", marker = "extra == 'dev'", specifier = "==2.16" },
+    { name = "yappi", marker = "extra == 'profile'", specifier = "==1.7.6" },
+    { name = "z3-solver", specifier = "==5.1.0.0" },
 ]
-provides-extras = ["full", "mcp", "dev"]
+provides-extras = ["full", "mcp", "profile", "dev"]
+
+[package.metadata.requires-dev]
+guard = [
+    { name = "bandit", specifier = "==1.9.4" },
+    { name = "black", specifier = "==24.10.0" },
+    { name = "flake8", specifier = "==7.1.2" },
+    { name = "isort", specifier = "==5.13.2" },
+    { name = "ruff", specifier = "==0.8.6" },
+]
+suite = [
+    { name = "pytest", specifier = "==9.0.2" },
+    { name = "pytest-asyncio", specifier = "==1.3.0" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
+    { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "pytest-xdist", specifier = "==3.8.0" },
+    { name = "vulture", specifier = "==2.16" },
+]
 
 [[package]]
 name = "jedi"
@@ -1660,11 +1684,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/5f/c0/94962cc030d03269a139158cc463331a07d3bb10c25bddbfa7e641ac2c92/panther_ms_ivy-1.10.1.tar.gz", hash = "sha256:cf66a2ad558bf350d3b23f73c94ed4c464d758385e86c40f7d368d8ccac9e3b7", size = 825988, upload-time = "2026-03-03T09:24:17.932Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/33/878309c8c1fad77faa9898d9977d99f11cfe1433e62eab2b923078f405d4/panther_ms_ivy-1.10.1-py3-none-any.whl", hash = "sha256:e4d60eadee7625e4c89f8f4bf69267cdce189e6b7902c03e93aad20830bfce88", size = 973303, upload-time = "2026-03-03T09:24:15.226Z" },
-]
-
-[package.optional-dependencies]
-z3 = [
-    { name = "z3-solver" },
 ]
 
 [[package]]
@@ -2708,7 +2727,7 @@ google = [
     { name = "google-genai" },
 ]
 ivy = [
-    { name = "panther-ms-ivy", extra = ["z3"] },
+    { name = "panther-ms-ivy" },
 ]
 
 [package.metadata]
@@ -2733,7 +2752,7 @@ requires-dist = [
     { name = "nbconvert", marker = "extra == 'dev'", specifier = "==7.17.0" },
     { name = "nbsphinx", marker = "extra == 'dev'", specifier = "==0.9.7" },
     { name = "overrides", specifier = "==7.7.0" },
-    { name = "panther-ms-ivy", extras = ["z3"], marker = "extra == 'ivy'" },
+    { name = "panther-ms-ivy", marker = "extra == 'ivy'" },
     { name = "pathspec", specifier = "==0.12.1" },
     { name = "poethepoet", marker = "extra == 'dev'", specifier = "==0.36.0" },
     { name = "psutil", specifier = "==7.0.0" },
@@ -3580,16 +3599,19 @@ wheels = [
 
 [[package]]
 name = "z3-solver"
-version = "4.13.4.0"
+version = "5.1.0.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/cd/4e/91d92ce676a6b1e8be0805983f5cea3f087702da2eb934e7b04a1925a4c2/z3_solver-4.13.4.0.tar.gz", hash = "sha256:66944689398d19f831f94524e95e99961d998afa27cfef1918a5a441029ea73f", size = 4969872, upload-time = "2024-12-16T16:44:41.108Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ee/f0/493c2b3acdb65f452a5b22cbec5241f81a8f5c12ef012f3baff1ad82b738/z3_solver-5.1.0.0.tar.gz", hash = "sha256:269a0bf62949d227a16ab42afee6750f18477e173a14de6aeaf8789f33f813b5", size = 5468088, upload-time = "2026-08-16T04:29:28.806Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/88/a5/dfde6aa22f66e5b5daac29e2b139533558a6535e3d7d790fa94635675ec5/z3_solver-4.13.4.0-py3-none-macosx_13_0_arm64.whl", hash = "sha256:39ba75b867d6afadabc4812b999c9d96656da07d152510452e71ae9374e98926", size = 36887361, upload-time = "2024-12-16T16:44:03.367Z" },
-    { url = "https://files.pythonhosted.org/packages/27/09/5344531552faf759dfdd318309810c68b6f95142d3b77dd402c35e62336e/z3_solver-4.13.4.0-py3-none-macosx_13_0_x86_64.whl", hash = "sha256:6f3d3eff878b5b3c0d6e7f4237c869a489288fbdd8a2d878046ce977339a1a7a", size = 39646865, upload-time = "2024-12-16T16:44:11.586Z" },
-    { url = "https://files.pythonhosted.org/packages/03/53/928b21d33618c86b290408883323dbae27c307951385a634498d3507abbd/z3_solver-4.13.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:2fb8a857adf1064f89581c424fd729ee3e8bad95f4ebf0fb4c1210f65b831f37", size = 28964810, upload-time = "2024-12-16T16:44:21.437Z" },
-    { url = "https://files.pythonhosted.org/packages/a3/db/46e8b8c862e1fb0fd388f31c24b2d7e6dea9e689d9ed0b61c98a8470251f/z3_solver-4.13.4.0-py3-none-manylinux_2_34_aarch64.whl", hash = "sha256:f674d758c199006fa0a527bdf78cb31b4ba5baaaef6c6c0fa80fb063d3834a6c", size = 26990815, upload-time = "2024-12-16T16:44:28.215Z" },
-    { url = "https://files.pythonhosted.org/packages/85/43/8a8119345e17671c62d3c9c4e4482aab5e89095fb57e0977f3388c45466b/z3_solver-4.13.4.0-py3-none-win32.whl", hash = "sha256:d23cb6d7c67ce3a4e57b8715e2be0c0fa350a282e641475e5e559521651471a0", size = 13099333, upload-time = "2024-12-16T16:44:32.808Z" },
-    { url = "https://files.pythonhosted.org/packages/3c/4b/5626ed801d6fb4b383628a544af6cc0c53b3ef00451e2e524c5013a39316/z3_solver-4.13.4.0-py3-none-win_amd64.whl", hash = "sha256:fafb65d7bb04db93e4a46f4357042fd53b420b412db66f0a0053612ed15024ca", size = 16080751, upload-time = "2024-12-16T16:44:36.471Z" },
+    { url = "https://files.pythonhosted.org/packages/01/9a/cdb6db09d6aff6a803a94505aa24666db5e47df7aad0f2b1b0ddcb52ed12/z3_solver-5.1.0.0-py3-none-macosx_13_0_arm64.whl", hash = "sha256:399a38a85d784105e5df5a05c04a581481bfdb80af7424779cf76fa843b4e66c", size = 38759094, upload-time = "2026-08-16T04:29:02.621Z" },
+    { url = "https://files.pythonhosted.org/packages/29/1a/33544c70e014d9d6d8743201eecd3afdc260639b2711c9c0172ddf1fa93b/z3_solver-5.1.0.0-py3-none-macosx_13_0_x86_64.whl", hash = "sha256:069feb3ecfa0cbf40524b6a06bf0a02d604e1710bd42012ac197e2e343e39cc0", size = 41418780, upload-time = "2026-08-16T04:29:06.761Z" },
+    { url = "https://files.pythonhosted.org/packages/34/de/30329041d9a2dda11308576a80b5db17060e4b03a7ba7f550437fb38dd6b/z3_solver-5.1.0.0-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:dfad9e309d7010b1ff6bdb33f21570a1603ef4727373221c7117a74448f0cfef", size = 33098276, upload-time = "2026-08-16T04:29:10.35Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/49/7db70c39fefde52eb5571ae709fa370260536439082d36b9ed1ab36bd1a0/z3_solver-5.1.0.0-py3-none-manylinux_2_38_aarch64.whl", hash = "sha256:1dcfcccb4b027951d7adf267b5b236e7a67b8433cc358d802dcb0280151587bf", size = 28571775, upload-time = "2026-08-16T04:29:14.149Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/d9/e9478764a0d0301aaf2b861d00deb0a84dd6d6d887161a12a0ff15552d91/z3_solver-5.1.0.0-py3-none-manylinux_2_38_riscv64.whl", hash = "sha256:c78fb5fdb4f625775f640a731743f908dce610b2e576c698396cd2294209aee1", size = 29165334, upload-time = "2026-08-16T04:29:17.838Z" },
+    { url = "https://files.pythonhosted.org/packages/08/2c/842c3ca4ce8e503a5095c1883e0f18d45e202b1c75451a807ee3a6e4b83e/z3_solver-5.1.0.0-py3-none-pyemscripten_2026_0_wasm32.whl", hash = "sha256:d49a91527dc4f65e4a5a938b86a16937decadcbdbd806833d28ce25eb24cd3a9", size = 6046959, upload-time = "2026-08-16T16:34:47.959Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/35/c119d6ac5bad30f7358308f8585fe4db43afb0aebd10bed01db6e168f2f8/z3_solver-5.1.0.0-py3-none-win32.whl", hash = "sha256:c5a9e796dd77e4bafcc8c70bdbe44194db2d5d3feb9e62881bf071a3745f852e", size = 13988754, upload-time = "2026-08-16T04:29:20.963Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/5a/e3651dc6c976bc44861f4ba0167366a1ce0b11b3bcbad7377f0d28f9f513/z3_solver-5.1.0.0-py3-none-win_amd64.whl", hash = "sha256:1561efd36e06f4cb7cbf11b63a2fba8fc8fdeb9c5754df90c84f9bd7a4864552", size = 17040097, upload-time = "2026-08-16T04:29:23.43Z" },
+    { url = "https://files.pythonhosted.org/packages/30/10/9a0e8e34f374ad6d8a28a03535866ed4f7f767c49c19e53e795ba6a0f7e3/z3_solver-5.1.0.0-py3-none-win_arm64.whl", hash = "sha256:9d0b597974c7b514d91e881fe02f71d8b31c40dd4b7f5cdf01b40dd5510c4def", size = 15935983, upload-time = "2026-08-16T04:29:26.425Z" },
 ]
 
 [[package]]

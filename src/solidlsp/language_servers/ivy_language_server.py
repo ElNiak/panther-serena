@@ -119,10 +119,10 @@ class IvyLanguageServer(SolidLanguageServer):
         def create_launch_command_env(self) -> dict[str, str]:
             """Provide environment variables for the ivy_lsp process.
 
-            Sets ``IVY_LSP_WORKSPACE`` to the repository root path so ivy-lsp
-            uses it as the workspace root. Also forwards include/exclude paths
-            and any explicit workspace env var overrides from the current
-            environment.
+            Sets ``IVY_WORKSPACE_ROOT``, the one name ivy-lsp reads its
+            workspace root from, to the repository root path. Also forwards
+            include/exclude paths and any explicit workspace env var overrides
+            from the current environment.
             """
             include_paths = os.environ.get("IVY_LSP_INCLUDE_PATHS", "")
             exclude_paths = os.environ.get("IVY_LSP_EXCLUDE_PATHS", "submodules,test")
@@ -132,9 +132,9 @@ class IvyLanguageServer(SolidLanguageServer):
             }
             # Set workspace to repository root path (programmatic default)
             if self._ivy_workspace:
-                env["IVY_LSP_WORKSPACE"] = self._ivy_workspace
+                env["IVY_WORKSPACE_ROOT"] = self._ivy_workspace
             # Caller's environment variables take precedence over programmatic defaults
-            for var in ("IVY_LSP_WORKSPACE", "IVY_WORKSPACE_ROOT", "IVY_LSP_WORKSPACE_HINT"):
+            for var in ("IVY_WORKSPACE_ROOT", "IVY_LSP_WORKSPACE_HINT"):
                 val = os.environ.get(var)
                 if val:
                     env[var] = val

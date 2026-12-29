@@ -17,6 +17,12 @@ Status of the `main` branch. Changes prior to the next official version change w
       `hardhat.config.js` in the project root.
 
 * General:
+    * Stopping a language server now signals its child processes before the server.
+      Before, only the server was signalled. A child can still be left running when the
+      server exits by itself before the signal.
+    * The Ivy server receives its workspace root as `IVY_WORKSPACE_ROOT`.
+      `IVY_LSP_WORKSPACE` is no longer passed on; set `IVY_WORKSPACE_ROOT` instead.
+    * People who already have an environment run `uv sync` once, to get the z3-solver version that ivy-lsp requires.
     * Add support for Ivy formal verification language via ivy_lsp
     * Add monorepo/multi-language support
         * Project configuration files (`project.yml`) can now define multiple languages.

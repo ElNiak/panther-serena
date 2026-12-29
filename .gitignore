@@ -201,6 +201,13 @@ pylint.html
 !*.template.yml
 /agent-ui
 /test/**/.serena
+# Exception: keep the TypeScript test repository's tracked project file
+!/test/resources/repos/typescript/test_repo/.serena
+/test/resources/repos/typescript/test_repo/.serena/*
+!/test/resources/repos/typescript/test_repo/.serena/project.yml
+
+# Session logs the Ivy language server writes beside a test repository
+.observability/
 
 # clojure-lsp temporary files
 .calva/
@@ -212,8 +219,6 @@ pylint.html
 *.bak
 *.tmp
 tmp/
-
-.vscode/
 
 # Claude settings
 .claude/settings.local.json
@@ -238,6 +243,12 @@ tmp/
 # Exception: Don't ignore Solidity test repository lib directory (contains source code)
 !/test/resources/repos/solidity/test_repo/contracts/lib
 
+# Exception: Don't ignore Dart test repository lib directory (contains source code)
+!/test/resources/repos/dart/test_repo/lib
+
+# Exception: Don't ignore Pascal test repository lib directory (contains source code)
+!/test/resources/repos/pascal/test_repo/lib
+
 # Swift
 /test/resources/repos/swift/test_repo/.build
 /test/resources/repos/swift/test_repo/.swiftpm
@@ -260,6 +271,8 @@ test/resources/repos/scala/.bloop/
 # Haskell
 .stack-work/
 *.cabal
+# Exception: Don't ignore the Haskell test repository's package file
+!/test/resources/repos/haskell/test_repo/haskell-test-repo.cabal
 stack.yaml.lock
 dist-newstyle/
 cabal.project.local*

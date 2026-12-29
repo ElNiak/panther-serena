@@ -52,7 +52,7 @@ dependencies = [
 [tool.uv.sources]
 ivy-lsp = { path = "../ivy-lsp", editable = true }
 # panther_ms_ivy requires CMAKE_POLICY_VERSION_MINIMUM=3.5 for building.
-# Install manually: CMAKE_POLICY_VERSION_MINIMUM=3.5 pip install ../../[z3]
+# Install manually: CMAKE_POLICY_VERSION_MINIMUM=3.5 pip install ../../
 
 [[tool.uv.index]]
 name = "testpypi"
@@ -99,7 +99,7 @@ dev = [
 ]
 agno = ["agno==2.5.10", "sqlalchemy==2.0.41"]  # agno bumped for session state overwrite CVE
 google = ["google-genai==1.27.0"]
-ivy = ["panther_ms_ivy[z3]"]  # Full Ivy toolchain (parser + Z3 solver) for document symbols
+ivy = ["panther_ms_ivy"]  # The Ivy parser; the Z3 solver comes with ivy-lsp, which pins its version
 
 [project.urls]
 Homepage = "https://github.com/oraios/serena"
