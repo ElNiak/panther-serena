@@ -983,7 +983,7 @@ requires-dist = [
     { name = "panther-ms-ivy" },
     { name = "pre-commit", marker = "extra == 'dev'" },
     { name = "psutil", specifier = ">=5.9.0,<8" },
-    { name = "pygls", specifier = ">=2.0" },
+    { name = "pygls", specifier = ">=2.0,<3" },
     { name = "pyright", marker = "extra == 'dev'" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "pytest-asyncio", marker = "extra == 'dev'" },
