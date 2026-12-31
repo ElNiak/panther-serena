@@ -43,3 +43,29 @@ class TestGetIvyLanguageServer:
         ls_manager.get_language_server.return_value = mock_ls
         agent.get_language_server_manager_or_raise.return_value = ls_manager
         assert _get_ivy_language_server(agent) is mock_ls
+
+
+@pytest.mark.ivy
+class TestIvyLaunchEnv:
+    """The Ivy server's child receives its workspace root as ``IVY_WORKSPACE_ROOT``."""
+
+    @staticmethod
+    def _provider(workspace: str | None):
+        from solidlsp.language_servers.ivy_language_server import IvyLanguageServer
+
+        return IvyLanguageServer.DependencyProvider(MagicMock(), "/unused", ivy_workspace=workspace)
+
+    def test_the_repository_root_is_sent_as_ivy_workspace_root(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        for var in ("IVY_LSP_WORKSPACE", "IVY_WORKSPACE_ROOT", "IVY_LSP_WORKSPACE_HINT"):
+            monkeypatch.delenv(var, raising=False)
+        env = self._provider("/repo").create_launch_command_env()
+        assert env["IVY_WORKSPACE_ROOT"] == "/repo"
+        assert "IVY_LSP_WORKSPACE" not in env
+
+    def test_the_callers_root_wins(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("IVY_LSP_WORKSPACE_HINT", raising=False)
+        monkeypatch.setenv("IVY_WORKSPACE_ROOT", "/caller")
+        monkeypatch.setenv("IVY_LSP_WORKSPACE", "/retired")
+        env = self._provider("/repo").create_launch_command_env()
+        assert env["IVY_WORKSPACE_ROOT"] == "/caller"
+        assert "IVY_LSP_WORKSPACE" not in env

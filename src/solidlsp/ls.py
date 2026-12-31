@@ -672,8 +672,10 @@ class SolidLanguageServer(ABC):
             # Ignore errors here, we are proceeding to terminate anyway.
 
         # Stage 2: Terminate and Wait for Process to Exit
+        # Signal the whole tree, children first: once the server is gone its
+        # children are re-parented and no later tree walk can find them.
         log.debug(f"Terminating process {process.pid}, current status: {process.poll()}")
-        process.terminate()
+        self.server._signal_process_tree(process, terminate=True)
 
         # Stage 3: Wait for process termination with timeout
         try:
@@ -683,7 +685,7 @@ class SolidLanguageServer(ABC):
         except subprocess.TimeoutExpired:
             # If termination failed, forcefully kill the process
             log.warning(f"Process {process.pid} termination timed out, killing process forcefully...")
-            process.kill()
+            self.server._signal_process_tree(process, terminate=False)
             try:
                 exit_code = process.wait(timeout=2.0)
                 log.info(f"Language server process killed successfully with exit code {exit_code}.")

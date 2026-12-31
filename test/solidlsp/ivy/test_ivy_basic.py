@@ -22,14 +22,14 @@ class TestIvyLanguageServer:
     def test_find_document_symbols(self, language_server: SolidLanguageServer, repo_path: Path) -> None:
         """Test that document symbols are returned for an Ivy file.
 
-        Requires the full Ivy toolchain (panther_ms_ivy[z3]) because ivy_lsp's
+        Requires the full Ivy toolchain (panther_ms_ivy) because ivy_lsp's
         document symbol handler uses ivy.ivy_parser for AST-based symbol extraction.
         Install via: pip install serena[ivy]
         """
         try:
             import ivy.ivy_parser
         except ImportError:
-            pytest.skip("panther_ms_ivy[z3] not installed (install with: pip install serena[ivy])")
+            pytest.skip("panther_ms_ivy not installed (install with: pip install serena[ivy])")
 
         language_server.request_definition(str(repo_path / "sample.ivy"), 2, 8)
 
