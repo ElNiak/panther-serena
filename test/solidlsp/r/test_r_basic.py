@@ -10,6 +10,9 @@ import pytest
 from solidlsp import SolidLanguageServer
 from solidlsp.ls_config import Language
 
+# It passes with versions before 0.3.19. index_mode = "off" would restore it, but then references can be incomplete.
+NO_LINKS_OUTSIDE_R = "languageserver 0.3.19 and later does not link files outside R/ (tests, examples) to the package's functions"
+
 
 @pytest.mark.r
 class TestRLanguageServer:
@@ -38,6 +41,7 @@ class TestRLanguageServer:
         expected_functions = {"calculate_mean", "process_data", "create_data_frame"}
         assert expected_functions.issubset(function_names), f"Expected functions {expected_functions} but found {function_names}"
 
+    @pytest.mark.xfail(reason=NO_LINKS_OUTSIDE_R, raises=AssertionError, strict=False)
     @pytest.mark.parametrize("language_server", [Language.R], indirect=True)
     def test_find_definition_across_files(self, language_server: SolidLanguageServer):
         """Test finding function definitions across files."""
@@ -55,30 +59,24 @@ class TestRLanguageServer:
         # Definition should be around line 37 (0-indexed: 36) where create_data_frame is defined
         assert definition_location["range"]["start"]["line"] >= 35
 
+    @pytest.mark.xfail(reason=NO_LINKS_OUTSIDE_R, raises=AssertionError, strict=False)
     @pytest.mark.parametrize("language_server", [Language.R], indirect=True)
     def test_find_references_across_files(self, language_server: SolidLanguageServer):
         """Test finding function references across files."""
+        utils_file = os.path.join("R", "utils.R")
         analysis_file = os.path.join("examples", "analysis.R")
 
-        # Test from usage side: find references to calculate_mean from its usage in analysis.R
-        # In analysis.R line 13: calculate_mean(clean_data$value)
-        # calculate_mean function call is at line 13 (0-indexed: line 12)
-        references = language_server.request_references(analysis_file, 12, 15)  # cursor on 'calculate_mean'
+        # calculate_mean is defined in utils.R line 6 (0-indexed: line 5) and called in analysis.R line 13 (0-indexed: line 12).
+        # Servers before 0.3.19 see analysis.R only after it was opened.
+        with language_server.open_file(analysis_file):
+            references = language_server.request_references(utils_file, 5, 3)  # cursor on 'calculate_mean'
 
         assert references, f"Expected non-empty references for calculate_mean but got {references=}"
 
-        # Must find the definition in utils.R (cross-file reference)
-        reference_files = [ref["uri"] for ref in references]
-        assert any(uri.endswith("utils.R") for uri in reference_files), "Cross-file reference to definition in utils.R not found"
-
-        # Verify we actually found the right location in utils.R
-        utils_refs = [ref for ref in references if ref["uri"].endswith("utils.R")]
-        assert len(utils_refs) >= 1, "Should find at least one reference in utils.R"
-        utils_ref = utils_refs[0]
-        # Should be around line 6 where calculate_mean is defined (0-indexed: line 5)
-        assert utils_ref["range"]["start"]["line"] == 5, (
-            f"Expected reference at line 5 in utils.R, got line {utils_ref['range']['start']['line']}"
-        )
+        # Must find the call in analysis.R (cross-file reference). The definition itself is not asserted:
+        # the request excludes the declaration, which the server respects since version 0.3.21.
+        analysis_lines = [ref["range"]["start"]["line"] for ref in references if ref["uri"].endswith("analysis.R")]
+        assert analysis_lines == [12], f"Expected one reference at line 12 in analysis.R, got lines {analysis_lines}"
 
     def test_file_matching(self):
         """Test that R files are properly matched."""

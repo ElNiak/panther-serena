@@ -235,8 +235,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libuv1-dev
       - name: Install R language server
         shell: bash
+        # CRAN no longer updates its binary packages for R 4.4. On macOS, R installs such an old binary with the
+        # dependencies of the current source version, and the server does not start. This mirror has current binaries.
         run: |
-          Rscript -e "install.packages('languageserver', repos='https://cloud.r-project.org')"
+          Rscript -e "install.packages('languageserver', repos='https://packagemanager.posit.co/cran/latest')"
       - name: Set up Julia
         uses: julia-actions/setup-julia@v2
         with:

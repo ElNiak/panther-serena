@@ -1,3 +1,4 @@
+import platform
 from pathlib import Path
 
 import pytest
@@ -7,6 +8,7 @@ from solidlsp.ls_config import Language
 from test.conftest import language_tests_enabled
 
 
+@pytest.mark.skipif(platform.system() == "Windows", reason="ivy-lsp does not support native Windows operation")
 @pytest.mark.skipif(not language_tests_enabled(Language.IVY), reason="ivy_lsp not available")
 @pytest.mark.ivy
 class TestIvyLanguageServer:

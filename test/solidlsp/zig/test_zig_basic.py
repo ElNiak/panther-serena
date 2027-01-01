@@ -143,6 +143,12 @@ class TestZigLanguageServer:
     @pytest.mark.skipif(
         sys.platform == "win32", reason="ZLS cross-file references don't work reliably on Windows - URI path handling issues"
     )
+    @pytest.mark.xfail(
+        sys.platform == "darwin",
+        reason="ZLS finds no cross-file references; on macOS 27 because Zig 0.14.1 cannot link build.zig with its SDK",
+        raises=AssertionError,
+        strict=False,
+    )
     def test_cross_file_references_with_open_files(self, language_server: SolidLanguageServer) -> None:
         """
         Test finding cross-file references with files open.

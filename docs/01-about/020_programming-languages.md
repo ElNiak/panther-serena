@@ -65,7 +65,7 @@ Some languages require additional installations or setup steps, as noted.
   on macOS, requires Rust toolchain for building from source;
   note: reference search is not supported by this language server)
 * **Ivy**
-  (formal verification language for protocol modeling; requires installation of `ivy-lsp`: `pip install ivy-lsp`)
+  (formal verification language for protocol modeling; requires installation of `ivy-lsp`: `pip install ivy-lsp`; native Windows is not supported)
 * **Java**  
 * **JavaScript**  
   (supported via the TypeScript language server, i.e. use language `typescript` for both JavaScript and TypeScript)
