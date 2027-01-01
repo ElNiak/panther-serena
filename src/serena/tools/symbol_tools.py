@@ -80,9 +80,7 @@ class GetSymbolsOverviewTool(Tool, ToolMarkerSymbolicRead):
 
         return self._limit_length(result_json_str, max_answer_chars, shortened_result_factories=shortened_results)
 
-    def get_symbol_overview(
-        self, relative_path: str, depth: int = 0, local_only: bool = False
-    ) -> list[LanguageServerSymbol.OutputDict]:
+    def get_symbol_overview(self, relative_path: str, depth: int = 0, local_only: bool = False) -> list[LanguageServerSymbol.OutputDict]:
         """
         :param relative_path: relative path to a source file
         :param depth: the depth up to which descendants shall be retrieved
@@ -106,7 +104,8 @@ class GetSymbolsOverviewTool(Tool, ToolMarkerSymbolicRead):
         symbols = symbol_retriever.get_symbol_overview(relative_path)[relative_path]
 
         if local_only:
-            line_count = sum(1 for _ in open(file_path, encoding="utf-8"))
+            with open(file_path, encoding="utf-8") as f:
+                line_count = sum(1 for _ in f)
             symbols = [s for s in symbols if s.line is None or s.line < line_count]
 
         def child_inclusion_predicate(s: LanguageServerSymbol) -> bool:

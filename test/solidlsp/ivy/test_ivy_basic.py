@@ -26,10 +26,9 @@ class TestIvyLanguageServer:
         document symbol handler uses ivy.ivy_parser for AST-based symbol extraction.
         Install via: pip install serena[ivy]
         """
-        try:
-            import ivy.ivy_parser
-        except ImportError:
-            pytest.skip("panther_ms_ivy not installed (install with: pip install serena[ivy])")
+        pytest.importorskip(
+            "ivy.ivy_parser", reason="panther_ms_ivy not installed (install with: pip install serena[ivy])", exc_type=ImportError
+        )
 
         language_server.request_definition(str(repo_path / "sample.ivy"), 2, 8)
 
@@ -56,9 +55,7 @@ class TestIvyLanguageServer:
         # succeeds without error; symbol content is validated by test_find_document_symbols.
         if len(symbols) >= 1:
             symbol_names = [s.get("name", "") for s in symbols]
-            assert any("helper" in name for name in symbol_names), (
-                f"Expected 'helper' in symbol names, got {symbol_names}"
-            )
+            assert any("helper" in name for name in symbol_names), f"Expected 'helper' in symbol names, got {symbol_names}"
 
     @pytest.mark.parametrize("language_server", [Language.IVY], indirect=True)
     @pytest.mark.parametrize("repo_path", [Language.IVY], indirect=True)
@@ -66,13 +63,11 @@ class TestIvyLanguageServer:
         """Test cross-file go-to-definition via include statement."""
         # Line 3 (1-indexed): "include helper" — resolve "helper" to helper.ivy
         # LSP is 0-indexed: line 2, "helper" starts at char 8
-        definition_location_list = language_server.request_definition(
-            str(repo_path / "sample.ivy"), 2, 8
-        )
+        definition_location_list = language_server.request_definition(str(repo_path / "sample.ivy"), 2, 8)
         assert definition_location_list, f"Expected definition locations but got {definition_location_list=}"
-        assert any(
-            d["uri"].endswith("helper.ivy") for d in definition_location_list
-        ), f"Expected a definition in helper.ivy, got {definition_location_list}"
+        assert any(d["uri"].endswith("helper.ivy") for d in definition_location_list), (
+            f"Expected a definition in helper.ivy, got {definition_location_list}"
+        )
 
     @pytest.mark.parametrize("language_server", [Language.IVY], indirect=True)
     @pytest.mark.parametrize("repo_path", [Language.IVY], indirect=True)

@@ -385,7 +385,7 @@ class TestGenerateIvyWorkspace:
         # Create an .ivy file so language detection finds Ivy
         (tmp_path / "model.ivy").write_text("#lang ivy1.8\ntype packet")
 
-        config = ProjectConfig.autogenerate(tmp_path, languages=[Language.IVY], save_to_disk=False)
+        ProjectConfig.autogenerate(tmp_path, create_default_serena_config(), languages=[Language.IVY], save_to_disk=False)
 
         marker = tmp_path / ".ivyworkspace"
         assert marker.exists()
@@ -396,7 +396,7 @@ class TestGenerateIvyWorkspace:
         """autogenerate() does NOT create .ivyworkspace for non-Ivy projects."""
         (tmp_path / "main.py").write_text("print('hello')")
 
-        ProjectConfig.autogenerate(tmp_path, save_to_disk=False)
+        ProjectConfig.autogenerate(tmp_path, create_default_serena_config(), save_to_disk=False)
 
         assert not (tmp_path / ".ivyworkspace").exists()
 
@@ -407,13 +407,13 @@ class TestGenerateIvyWorkspace:
         serena_dir.mkdir()
         # First autogenerate a valid project.yml, then modify it
         (tmp_path / "model.ivy").write_text("#lang ivy1.8\ntype packet")
-        config = ProjectConfig.autogenerate(tmp_path, languages=[Language.IVY], save_to_disk=True)
+        ProjectConfig.autogenerate(tmp_path, create_default_serena_config(), languages=[Language.IVY], save_to_disk=True)
         # Remove the auto-generated marker to test load() path
         (tmp_path / ".ivyworkspace").unlink()
         assert not (tmp_path / ".ivyworkspace").exists()
 
         # Now load — should re-create the marker
-        ProjectConfig.load(tmp_path)
+        ProjectConfig.load(tmp_path, create_default_serena_config())
 
         assert (tmp_path / ".ivyworkspace").exists()
 
