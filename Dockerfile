@@ -1,4 +1,7 @@
 # Base stage with common dependencies
+# On ARM, z3-solver 5.1.0.0, the version ivy-lsp requires, has a ready package only
+# for glibc 2.38 or newer. With an older base image, the build has to compile Z3
+# from source.
 FROM python:3.11-slim AS base
 SHELL ["/bin/bash", "-c"]
 
@@ -66,6 +69,9 @@ RUN cp src/serena/resources/serena_config.template.yml $SERENA_HOME/serena_confi
 RUN sed -i 's/^gui_log_window: .*/gui_log_window: False/' $SERENA_HOME/serena_config.yml
 RUN sed -i 's/^web_dashboard_listen_address: .*/web_dashboard_listen_address: 0.0.0.0/' $SERENA_HOME/serena_config.yml
 RUN sed -i 's/^web_dashboard_open_on_launch: .*/web_dashboard_open_on_launch: False/' $SERENA_HOME/serena_config.yml
+
+# Place ivy-lsp in /workspaces/ivy-lsp, where pyproject.toml expects it
+RUN bash scripts/fetch_ivy_lsp.sh
 
 # Create virtual environment and install dependencies
 RUN uv venv

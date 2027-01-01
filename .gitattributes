@@ -1,0 +1,2 @@
+# Bash cannot run a script with Windows line endings.
+scripts/fetch_ivy_lsp.sh text eol=lf
