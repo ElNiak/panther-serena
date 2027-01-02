@@ -5,6 +5,7 @@ import os
 import pathlib
 import shutil
 import threading
+from typing import Any, cast
 
 from solidlsp.ls import LanguageServerDependencyProvider, LanguageServerDependencyProviderSinglePath, SolidLanguageServer
 from solidlsp.ls_config import LanguageServerConfig
@@ -186,24 +187,24 @@ class IvyLanguageServer(SolidLanguageServer):
                 }
             ],
         }
-        return initialize_params
+        return cast(InitializeParams, initialize_params)
 
     def _start_server(self) -> None:
         """
         Starts the Ivy Language Server and waits for it to be ready.
         """
 
-        def register_capability_handler(params):
+        def register_capability_handler(params: dict) -> None:
             log.debug("ivy_lsp requested client/registerCapability: %s", params)
             return
 
-        def window_log_message(msg):
+        def window_log_message(msg: dict) -> None:
             log.info(f"LSP: window/logMessage: {msg}")
 
-        def do_nothing(params):
+        def do_nothing(params: dict) -> None:
             return
 
-        def store_diagnostics(params):
+        def store_diagnostics(params: Any) -> None:
             """Capture publishDiagnostics notifications for later querying."""
             if not isinstance(params, dict):
                 log.warning(

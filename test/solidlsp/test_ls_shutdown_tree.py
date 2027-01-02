@@ -5,8 +5,6 @@ language server's children (ivy_lsp's index pool workers, for one) were then
 re-parented to PID 1 and lived on; 21 such orphans were found on 2026-10-11.
 """
 
-import os
-import signal
 import subprocess
 import sys
 import time
@@ -69,8 +67,8 @@ def test_shutdown_stops_the_servers_children() -> None:
     finally:
         for pid in (grandchild, proc.pid):
             try:
-                os.kill(pid, signal.SIGKILL)
-            except OSError:
+                psutil.Process(pid).kill()
+            except psutil.NoSuchProcess:
                 pass
         proc.stdout.close()
         proc.wait()

@@ -26,7 +26,10 @@ You can install a virtual environment with the required as follows
 2. Activate the environment:
     * On Linux/Unix/macOS or Windows with Git Bash: `source .venv/bin/activate`
     * On Windows outside of Git Bash: `.venv\Scripts\activate.bat` (in cmd/ps) or `source .venv/Scripts/activate` (in git-bash) 
-3. Install the required packages with all extras: `uv sync --extra dev`
+3. Place ivy-lsp beside this repository, at the commit `uv.lock` was made for: `bash scripts/fetch_ivy_lsp.sh`.
+   Skip this step if you already work with your own ivy-lsp checkout there. In that case,
+   do not commit a `uv.lock` that changes because of your checkout.
+4. Install the required packages with all extras: `uv sync --extra dev`
 
 ## Poe Tasks
 

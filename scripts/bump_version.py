@@ -8,6 +8,7 @@ Usage:
     python scripts/bump_version.py 1.2.3              # explicit version
     python scripts/bump_version.py patch --dry-run    # preview changes
 """
+
 import argparse
 import json
 import re
@@ -101,9 +102,7 @@ def update_file(
         pattern, template = args[0], args[1]
         text = path.read_text()
         replacement = template.format(version=new_version)
-        updated, count = re.subn(
-            pattern, replacement, text, count=1, flags=re.MULTILINE
-        )
+        updated, count = re.subn(pattern, replacement, text, count=1, flags=re.MULTILINE)
         if count == 0:
             print(f"  WARNING: no match in {filepath}")
             return False
@@ -129,9 +128,7 @@ def update_file(
     raise ValueError(f"unknown handler: {handler_type}")
 
 
-def bump(
-    new_version: str, dry_run: bool, no_commit: bool, no_tag: bool
-) -> None:
+def bump(new_version: str, dry_run: bool, no_commit: bool, no_tag: bool) -> None:
     print(f"\nBumping to {new_version}:")
     files_changed = []
     for entry in VERSION_FILES:
@@ -171,15 +168,9 @@ def main() -> None:
         "version",
         help="New version (X.Y.Z) or increment (major, minor, patch)",
     )
-    parser.add_argument(
-        "--dry-run", action="store_true", help="Preview changes only"
-    )
-    parser.add_argument(
-        "--no-tag", action="store_true", help="Skip git tag creation"
-    )
-    parser.add_argument(
-        "--no-commit", action="store_true", help="Skip git commit"
-    )
+    parser.add_argument("--dry-run", action="store_true", help="Preview changes only")
+    parser.add_argument("--no-tag", action="store_true", help="Skip git tag creation")
+    parser.add_argument("--no-commit", action="store_true", help="Skip git commit")
     args = parser.parse_args()
 
     new_version = resolve_version(args.version)

@@ -1,17 +1,18 @@
 name: Docs Build
 
+# Pull requests and pushes to main only build the pages. The pages are published
+# only by a run that somebody starts by hand (workflow_dispatch).
 on:
+  pull_request:
   push:
     branches: [ main ]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
+  group: docs-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -23,35 +24,39 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Fetch ivy-lsp beside the checkout
+        run: bash scripts/fetch_ivy_lsp.sh
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: 3.11
 
       - name: Install uv
-        run: pip install uv
-
-      - name: Cache dependencies
-        uses: actions/cache@v4
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          path: ~/.cache/uv
-          key: uv-${{ hashFiles('pyproject.toml') }}
+          version: "0.14.0"
 
       - name: Install dependencies
-        run: |
-          uv venv
-          uv pip install -e ".[dev]"
+        run: uv sync --extra dev --locked
 
       - name: Build docs
         run: uv run poe doc-build
         continue-on-error: false
 
       - name: Upload Pages artifact
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/_build
 
   deploy:
+    if: github.event_name == 'workflow_dispatch'
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
